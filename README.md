@@ -81,6 +81,29 @@ A reusable connector template is included at `data/connectors/template.js` along
 
 ---
 
+## Project Structure
+
+```text
+MVN-Core/
+├── data/
+│   ├── connectors/         # Country-specific national ID verification templates & HTTP helpers
+│   ├── db.json             # Local runtime data & order logs
+│   └── suppliers.json      # Supplier webhook configurations
+├── public/
+│   ├── config/             # Supported language configurations (languages.json)
+│   ├── js/                 # Frontend dashboard logic, Socket.IO client & i18n engine (app.js)
+│   ├── locales/            # Translation JSON files (en.json, hi.json, te.json, etc.)
+│   └── index.html          # Main 5-view dashboard interface
+├── tools/                  # Helper scripts and utilities
+├── .gitignore              # Ignored files (node_modules, etc.)
+├── mock_verifier.js        # Standalone mock ID & admin authentication service (port 4000)
+├── package.json            # Project metadata, dependencies & npm scripts
+├── README.md               # Project documentation
+└── server.js               # Express + Socket.IO backend server (port 3000)
+```
+
+---
+
 ## Roadmap & Upcoming Improvements
 
 - [ ] Integrate **Nebius AI** for automated emergency call summarization and real-time symptom translation.
