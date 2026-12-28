@@ -40,19 +40,19 @@
 
       <nav class="p-4 space-y-2" aria-label="Primary navigation">
         <a href="#" id="navOverview" data-section="overview" class="flex items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-semibold text-white">
-          <i data-lucide="layout-dashboard" class="h-5 w-5"></i> Overview
+          <i data-lucide="layout-dashboard" class="h-5 w-5"></i><span>Overview</span>
         </a>
         <a href="#" id="navClinical" data-section="clinical" class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white">
-          <i data-lucide="stethoscope" class="h-5 w-5"></i> Clinical
+          <i data-lucide="stethoscope" class="h-5 w-5"></i><span>Clinical</span>
         </a>
         <a href="#" id="navReports" data-section="reports" class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white">
-          <i data-lucide="file-chart-column" class="h-5 w-5"></i> Reports
+          <i data-lucide="file-chart-column" class="h-5 w-5"></i><span>Reports</span>
         </a>
         <a href="#" id="navLogs" data-section="logs" class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white">
-          <i data-lucide="scroll-text" class="h-5 w-5"></i> Logs
+          <i data-lucide="scroll-text" class="h-5 w-5"></i><span>Logs</span>
         </a>
         <a href="#" id="navTranscripts" data-section="transcripts" class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white">
-          <i data-lucide="captions" class="h-5 w-5"></i> Transcripts
+          <i data-lucide="captions" class="h-5 w-5"></i><span>Transcripts</span>
         </a>
       </nav>
 
@@ -145,7 +145,7 @@
                   <div><h3 class="font-bold">Emergency request</h3><p class="text-xs text-blue-100">Share your location for dispatch</p></div>
                 </div>
                 <button id="ambBtn" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-3 text-sm font-bold shadow-lg shadow-rose-900/20 hover:bg-rose-400">
-                  <i data-lucide="ambulance" class="h-5 w-5"></i> Request Ambulance
+                  <i data-lucide="ambulance" class="h-5 w-5"></i><span>Request Ambulance</span>
                 </button>
               </div>
 
@@ -154,11 +154,11 @@
                 <div class="mt-4 space-y-3">
                   <div class="flex gap-2">
                     <input id="idInput" placeholder="National ID / license" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-                    <button id="authBtn" class="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-600">Authenticate</button>
+                    <button id="authBtn" class="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-600"><span>Authenticate</span></button>
                   </div>
                   <div class="grid grid-cols-2 gap-2">
-                    <button id="voiceBtn" class="flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-3 py-3 text-xs font-bold text-blue-700 hover:bg-blue-100"><i data-lucide="mic" class="h-4 w-4"></i> Voice report</button>
-                    <button id="recordServerBtn" class="flex items-center justify-center gap-2 rounded-xl bg-violet-50 px-3 py-3 text-xs font-bold text-violet-700 hover:bg-violet-100"><i data-lucide="audio-lines" class="h-4 w-4"></i> Record & transcribe</button>
+                    <button id="voiceBtn" class="flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-3 py-3 text-xs font-bold text-blue-700 hover:bg-blue-100"><i data-lucide="mic" class="h-4 w-4"></i><span>Voice report</span></button>
+                    <button id="recordServerBtn" class="flex items-center justify-center gap-2 rounded-xl bg-violet-50 px-3 py-3 text-xs font-bold text-violet-700 hover:bg-violet-100"><i data-lucide="audio-lines" class="h-4 w-4"></i><span>Record & transcribe</span></button>
                   </div>
                   <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-600 hover:border-teal-500">
                     <i data-lucide="upload" class="h-5 w-5 text-teal-700"></i>
@@ -172,20 +172,61 @@
         </section>
 
         <section id="section-clinical" style="display:none">
-          <h2 class="text-2xl font-bold text-slate-900">Clinical</h2>
-          <div id="clinicalContent" class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-slate-500">Clinical overview will appear here.</div>
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div><p class="text-xs font-semibold uppercase tracking-[.18em] text-teal-700">Care operations</p><h2 class="mt-1 text-2xl font-bold text-slate-900">Clinical Command</h2></div>
+            <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">● Ward telemetry live</span>
+          </div>
+          <div id="clinicalContent">
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-5"><div class="flex items-center justify-between"><i data-lucide="heart-pulse" class="h-6 w-6 text-rose-500"></i><span class="text-xs text-slate-500">avg</span></div><p class="mt-4 text-sm text-slate-500">Heart rate</p><p class="text-3xl font-bold text-slate-900">78 <small class="text-sm font-medium">bpm</small></p></article>
+              <article class="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5"><div class="flex items-center justify-between"><i data-lucide="activity" class="h-6 w-6 text-blue-500"></i><span class="text-xs text-slate-500">stable</span></div><p class="mt-4 text-sm text-slate-500">Oxygen saturation</p><p class="text-3xl font-bold text-slate-900">97<small class="text-sm font-medium">%</small></p></article>
+              <article class="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5"><div class="flex items-center justify-between"><i data-lucide="thermometer" class="h-6 w-6 text-violet-500"></i><span class="text-xs text-slate-500">normal</span></div><p class="mt-4 text-sm text-slate-500">Temperature</p><p class="text-3xl font-bold text-slate-900">36.8<small class="text-sm font-medium">°C</small></p></article>
+              <article class="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5"><div class="flex items-center justify-between"><i data-lucide="gauge" class="h-6 w-6 text-amber-500"></i><span class="text-xs text-slate-500">avg</span></div><p class="mt-4 text-sm text-slate-500">Blood pressure</p><p class="text-3xl font-bold text-slate-900">118/76</p></article>
+            </div>
+            <div class="mt-6 grid gap-6 xl:grid-cols-[.75fr_1.25fr]">
+              <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 class="font-bold text-slate-900">Occupancy</h3>
+                <div class="mt-5 space-y-5">
+                  <div><div class="mb-2 flex justify-between text-sm"><span class="font-semibold">ICU</span><span>82%</span></div><div class="h-3 rounded-full bg-slate-100"><div class="h-3 rounded-full bg-gradient-to-r from-rose-400 to-rose-600" style="width:82%"></div></div></div>
+                  <div><div class="mb-2 flex justify-between text-sm"><span class="font-semibold">General ward</span><span>68%</span></div><div class="h-3 rounded-full bg-slate-100"><div class="h-3 rounded-full bg-gradient-to-r from-blue-400 to-blue-600" style="width:68%"></div></div></div>
+                  <div><div class="mb-2 flex justify-between text-sm"><span class="font-semibold">Emergency</span><span>54%</span></div><div class="h-3 rounded-full bg-slate-100"><div class="h-3 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600" style="width:54%"></div></div></div>
+                </div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-bold text-slate-900">Active patients</h3><input id="patientSearch" placeholder="Search patients…" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" /></div>
+                <div id="patientList" class="mt-4 divide-y divide-slate-100"></div>
+              </div>
+            </div>
+          </div>
         </section>
         <section id="section-reports" style="display:none">
-          <h2 class="text-2xl font-bold text-slate-900">Reports</h2>
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-[.18em] text-teal-700">Population health</p><h2 class="mt-1 text-2xl font-bold text-slate-900">Health Reports</h2></div><select id="reportFilter" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"><option value="all">All regions</option><option value="india">India</option><option value="brazil">Brazil</option><option value="china">China</option><option value="russia">Russia</option><option value="southafrica">South Africa</option></select></div>
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5"><p class="text-sm text-slate-500">BRICS coverage</p><p class="mt-2 text-3xl font-bold">92.4%</p><div class="mt-3 h-2 rounded-full bg-blue-100"><div class="h-2 rounded-full bg-blue-500" style="width:92%"></div></div></article>
+            <article class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5"><p class="text-sm text-slate-500">Facilities reporting</p><p class="mt-2 text-3xl font-bold">1,284</p><div class="mt-3 h-2 rounded-full bg-emerald-100"><div class="h-2 rounded-full bg-emerald-500" style="width:88%"></div></div></article>
+            <article class="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5"><p class="text-sm text-slate-500">Response readiness</p><p class="mt-2 text-3xl font-bold">86%</p><div class="mt-3 h-2 rounded-full bg-amber-100"><div class="h-2 rounded-full bg-amber-500" style="width:86%"></div></div></article>
+            <article class="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-5"><p class="text-sm text-slate-500">Regional alerts</p><p class="mt-2 text-3xl font-bold">17</p><div class="mt-3 h-2 rounded-full bg-violet-100"><div class="h-2 rounded-full bg-violet-500" style="width:34%"></div></div></article>
+          </div>
+          <div id="reportCards" class="mt-6 grid gap-4 lg:grid-cols-2"></div>
           <div id="searchResults" class="mt-5"></div>
         </section>
         <section id="section-logs" style="display:none">
-          <h2 class="text-2xl font-bold text-slate-900">Logs</h2>
-          <div id="logsContent" class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-slate-500">Logs will appear here.</div>
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-[.18em] text-teal-700">Operations</p><h2 class="mt-1 text-2xl font-bold text-slate-900">System & Dispatch Logs</h2></div><span id="logLive" class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">● Live</span></div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex flex-wrap gap-3"><input id="logSearch" placeholder="Search activity…" class="min-w-[220px] flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /><select id="logFilter" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">All events</option><option value="Info">Info</option><option value="Dispatch">Dispatch</option><option value="Alert">Alert</option></select></div>
+            <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-400"><tr><th class="pb-3">Time</th><th class="pb-3">Event</th><th class="pb-3">Type</th><th class="pb-3">Details</th></tr></thead><tbody id="logsContent" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
         </section>
         <section id="section-transcripts" style="display:none">
-          <h2 class="text-2xl font-bold text-slate-900">Transcripts</h2>
-          <div id="transcriptsContent" class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-slate-500">Transcripts will appear here.</div>
+          <div class="mb-6"><p class="text-xs font-semibold uppercase tracking-[.18em] text-teal-700">Communication archive</p><h2 class="mt-1 text-2xl font-bold text-slate-900">Call & Consultation Transcripts</h2></div>
+          <div class="grid gap-6 lg:grid-cols-[280px_1fr]">
+            <aside class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <input id="transcriptSearch" placeholder="Search transcripts…" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <select id="transcriptFilter" class="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">All types</option><option value="Emergency">Emergency calls</option><option value="Consultation">Consultations</option></select>
+              <div id="transcriptList" class="mt-4 space-y-2"></div>
+            </aside>
+            <div id="transcriptsContent" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"></div>
+          </div>
         </section>
 
         <footer class="mt-8 text-center text-xs text-slate-400">Auto-refresh every 30s • BRICS Health Digital Twin</footer>

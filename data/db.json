@@ -16,7 +16,7 @@
       "medicine": 0,
       "beds": 10,
       "doctors": 3,
-      "patientsPerDay": 57
+      "patientsPerDay": 54
     },
     {
       "id": "hc-2",
@@ -31,10 +31,10 @@
       "country": "IN",
       "lat": 29.152,
       "lng": 76.834,
-      "medicine": 2458,
+      "medicine": 2409,
       "beds": 25,
       "doctors": 10,
-      "patientsPerDay": 79
+      "patientsPerDay": 81
     },
     {
       "id": "hc-3",
@@ -48,10 +48,10 @@
       "country": "BR",
       "lat": -15.78,
       "lng": -47.929,
-      "medicine": 1327,
+      "medicine": 1291,
       "beds": 15,
       "doctors": 5,
-      "patientsPerDay": 64
+      "patientsPerDay": 60
     }
   ],
   "orders": []

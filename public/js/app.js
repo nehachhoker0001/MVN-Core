@@ -68,14 +68,11 @@ async function init() {
   }
   applyTranslations();
 
-  // sidebar nav behavior
-  document.querySelectorAll('aside.sidebar nav a').forEach(a=> a.addEventListener('click', e=>{
-    e.preventDefault();
-    const section = a.dataset.section;
-    document.querySelectorAll('main section').forEach(s=> s.style.display = 'none');
-    const sel = document.getElementById('section-'+section) || document.getElementById('section-'+section) ;
-    if (sel) sel.style.display = '';
-  }));
+  setupDashboardTabs();
+  setupClinicalView();
+  setupReportsView();
+  setupLogsView();
+  setupTranscriptsView();
 
   el('authBtn').addEventListener('click', async () => {
     const country = countrySelect.value; const id = el('idInput').value.trim();
@@ -280,18 +277,172 @@ function applyTranslations(){
   try{
     el('title').textContent = i18next.t('title');
     el('nearbyTitle').textContent = i18next.t('nearby');
-    el('authBtn').textContent = i18next.t('authButton') || 'Authenticate';
-    el('voiceBtn').textContent = i18next.t('voiceButton') || 'Voice Report';
+    const authLabel = el('authBtn')?.querySelector('span');
+    if (authLabel) authLabel.textContent = i18next.t('authButton') || 'Authenticate';
+    const voiceLabel = el('voiceBtn')?.querySelector('span');
+    if (voiceLabel) voiceLabel.textContent = i18next.t('voiceButton') || 'Voice Report';
     el('fileUpload').setAttribute('aria-label', i18next.t('uploadPlaceholder') || 'Upload report');
-    el('ambBtn').textContent = i18next.t('requestAmbulance') || 'Request Ambulance';
+    const ambLabel = el('ambBtn')?.querySelector('span');
+    if (ambLabel) ambLabel.textContent = i18next.t('requestAmbulance') || 'Request Ambulance';
     // sidebar labels
-    if (el('navOverview')) el('navOverview').textContent = i18next.t('menuOverview') || 'Overview';
-    if (el('navClinical')) el('navClinical').textContent = i18next.t('menuClinical') || 'Clinical';
-    if (el('navReports')) el('navReports').textContent = i18next.t('menuReports') || 'Reports';
-    if (el('navLogs')) el('navLogs').textContent = i18next.t('menuLogs') || 'Logs';
-    if (el('navTranscripts')) el('navTranscripts').textContent = i18next.t('menuTranscripts') || 'Transcripts';
+    const navLabels = [
+      ['navOverview','menuOverview','Overview'], ['navClinical','menuClinical','Clinical'],
+      ['navReports','menuReports','Reports'], ['navLogs','menuLogs','Logs'],
+      ['navTranscripts','menuTranscripts','Transcripts']
+    ];
+    navLabels.forEach(([id,key,fallback]) => {
+      const label = el(id)?.querySelector('span');
+      if (label) label.textContent = i18next.t(key) || fallback;
+    });
     if (el('enableAlarmLabel')) el('enableAlarmLabel').textContent = i18next.t('enableAlarm') || 'Enable alarm';
   }catch(e){console.warn('applyTranslations', e)}
+}
+
+function refreshIcons(){ if (window.lucide) window.lucide.createIcons(); }
+
+function setupDashboardTabs(){
+  const links = document.querySelectorAll('aside.sidebar nav a');
+  const sections = document.querySelectorAll('main section');
+  const show = sectionName => {
+    sections.forEach(section => section.style.display = 'none');
+    const selected = document.getElementById('section-' + sectionName);
+    if (selected) {
+      selected.style.opacity = '0';
+      selected.style.display = '';
+      requestAnimationFrame(() => {
+        selected.style.transition = 'opacity .18s ease';
+        selected.style.opacity = '1';
+      });
+    }
+    links.forEach(link => {
+      const active = link.dataset.section === sectionName;
+      link.classList.toggle('bg-white/15', active);
+      link.classList.toggle('text-white', active);
+      link.classList.toggle('font-semibold', active);
+      link.classList.toggle('text-slate-300', !active);
+      link.classList.toggle('font-medium', !active);
+    });
+  };
+  links.forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    show(link.dataset.section);
+  }));
+  show('overview');
+  refreshIcons();
+}
+
+const patients = [
+  {name:'Aarav Mehta', id:'BRICS-1042', age:34, status:'Critical', ward:'ICU', vitals:'HR 122 • SpO₂ 91%'},
+  {name:'Mei Lin', id:'BRICS-1088', age:67, status:'Stable', ward:'General', vitals:'HR 76 • SpO₂ 98%'},
+  {name:'Rosa Silva', id:'BRICS-1121', age:51, status:'Recovering', ward:'Cardiology', vitals:'HR 84 • SpO₂ 96%'},
+  {name:'Ivan Petrov', id:'BRICS-1194', age:29, status:'Stable', ward:'Emergency', vitals:'HR 72 • SpO₂ 99%'}
+];
+
+function setupClinicalView(){
+  const list = el('patientList');
+  const search = el('patientSearch');
+  if (!list || !search) return;
+  const render = () => {
+    const q = search.value.toLowerCase();
+    list.innerHTML = patients.filter(p => `${p.name} ${p.id} ${p.status} ${p.ward}`.toLowerCase().includes(q)).map(p => {
+      const badge = p.status === 'Critical' ? 'bg-rose-100 text-rose-700' : p.status === 'Stable' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+      return `<button class="patient-row flex w-full items-center gap-3 py-3 text-left hover:bg-slate-50" data-name="${p.name}"><div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-400 to-violet-500 font-bold text-white">${p.name.split(' ').map(x=>x[0]).join('')}</div><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><span class="font-semibold text-slate-900">${p.name}</span><span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${badge}">${p.status}</span></div><p class="text-xs text-slate-500">${p.id} • ${p.age} yrs • ${p.ward}</p></div><p class="hidden text-xs text-slate-500 md:block">${p.vitals}</p></button>`;
+    }).join('');
+  };
+  search.addEventListener('input', render);
+  render();
+}
+
+const reports = [
+  {name:'Monthly Regional Health Snapshot', region:'BRICS-wide', type:'Population report', size:'2.4 MB', icon:'chart-no-axes-combined', regions:['all','india','brazil','china','russia','southafrica']},
+  {name:'India Emergency Capacity Review', region:'India', type:'Capacity report', size:'1.1 MB', icon:'hospital', regions:['all','india']},
+  {name:'Brazil Ambulance Response Analysis', region:'Brazil', type:'Operations report', size:'840 KB', icon:'ambulance', regions:['all','brazil']}
+];
+
+function setupReportsView(){
+  const cards = el('reportCards');
+  const filter = el('reportFilter');
+  if (!cards || !filter) return;
+  const render = () => {
+    cards.innerHTML = reports.filter(r => r.regions.includes(filter.value)).map(r => `
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start gap-4"><div class="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="${r.icon}" class="h-6 w-6"></i></div><div class="min-w-0 flex-1"><p class="text-xs font-bold uppercase text-blue-600">${r.region}</p><h3 class="mt-1 font-bold text-slate-900">${r.name}</h3><p class="mt-1 text-xs text-slate-500">${r.type} • ${r.size}</p></div></div>
+        <button class="report-download mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700" data-name="${r.name}"><i data-lucide="download" class="h-4 w-4"></i> Download report</button>
+      </article>`).join('');
+    cards.querySelectorAll('.report-download').forEach(button => button.addEventListener('click', () => {
+      const blob = new Blob([`BRICS Health Digital Twin\n${button.dataset.name}\nGenerated: ${new Date().toISOString()}`], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a'); link.href=url; link.download=button.dataset.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.txt'; link.click(); URL.revokeObjectURL(url);
+    }));
+    refreshIcons();
+  };
+  filter.addEventListener('change', render);
+  render();
+}
+
+const activityLogs = [
+  {time:new Date(Date.now()-8*60000).toLocaleTimeString(), type:'Info', event:'Snapshot synchronized', details:'Facility telemetry updated'},
+  {time:new Date(Date.now()-14*60000).toLocaleTimeString(), type:'Dispatch', event:'Ambulance dispatched', details:'Unit AMB-12 assigned to Central BRICS Hospital'},
+  {time:new Date(Date.now()-21*60000).toLocaleTimeString(), type:'Alert', event:'ICU capacity warning', details:'Occupancy exceeded 80%'}
+];
+
+function setupLogsView(){
+  const table = el('logsContent');
+  const search = el('logSearch');
+  const filter = el('logFilter');
+  if (!table || !search || !filter) return;
+  const render = () => {
+    const q = search.value.toLowerCase();
+    table.innerHTML = activityLogs.filter(l => (filter.value === 'all' || l.type === filter.value) && `${l.event} ${l.details} ${l.type}`.toLowerCase().includes(q)).map(l => {
+      const cls = l.type === 'Alert' ? 'bg-rose-100 text-rose-700' : l.type === 'Dispatch' ? 'bg-violet-100 text-violet-700' : 'bg-blue-100 text-blue-700';
+      return `<tr><td class="py-3 pr-4 text-slate-500 whitespace-nowrap">${l.time}</td><td class="py-3 pr-4 font-semibold text-slate-900">${l.event}</td><td class="py-3 pr-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold ${cls}">${l.type}</span></td><td class="py-3 text-slate-500">${l.details}</td></tr>`;
+    }).join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">No matching activity</td></tr>`;
+  };
+  search.addEventListener('input', render);
+  filter.addEventListener('change', render);
+  render();
+  socket.on('ambulance_request', data => {
+    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Dispatch', event:'Ambulance request received', details:data?.centerName ? `Facility: ${data.centerName}` : 'Emergency location received'});
+    render();
+  });
+  socket.on('snapshot', () => {
+    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Info', event:'Live snapshot received', details:'Health centre telemetry synchronized'});
+    render();
+  });
+}
+
+const transcripts = [
+  {id:'emergency', type:'Emergency', title:'Emergency call • EN', language:'English', meta:'Dispatch • 04:18', speakers:[
+    {speaker:'Caller', text:'There has been a traffic accident near the central bridge. One person is unconscious.'},
+    {speaker:'Dispatcher', text:'Help is on the way. Please confirm the caller is in a safe location.'},
+    {speaker:'Caller', text:'Yes, we are on the roadside. The patient has difficulty breathing.'}
+  ]},
+  {id:'consultation', type:'Consultation', title:'Doctor consultation • HI', language:'Hindi', meta:'Telehealth • 12:06', speakers:[
+    {speaker:'Doctor', text:'Tell me about the symptoms you have experienced since yesterday.'},
+    {speaker:'Patient', text:'मुझे बुखार और लगातार खांसी है।'},
+    {speaker:'Doctor', text:'I recommend an examination and chest imaging today.'}
+  ]}
+];
+
+function setupTranscriptsView(){
+  const list = el('transcriptList');
+  const content = el('transcriptsContent');
+  const search = el('transcriptSearch');
+  const filter = el('transcriptFilter');
+  if (!list || !content || !search || !filter) return;
+  const show = transcript => {
+    content.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4"><div><h3 class="text-lg font-bold text-slate-900">${transcript.title}</h3><p class="mt-1 text-xs text-slate-500">${transcript.meta}</p></div><span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">${transcript.language}</span></div><div class="mt-5 space-y-4">${transcript.speakers.map((s,i)=>`<div class="flex gap-3 ${i%2?'justify-end':''}"><div class="${i%2?'bg-violet-50':'bg-slate-50'} max-w-[82%] rounded-2xl p-4"><p class="text-xs font-bold ${i%2?'text-violet-700':'text-teal-700'}">${s.speaker}</p><p class="mt-1 text-sm leading-relaxed text-slate-700">${s.text}</p></div></div>`).join('')}</div>`;
+  };
+  const render = () => {
+    const q = search.value.toLowerCase();
+    const matches = transcripts.filter(t => (filter.value === 'all' || t.type === filter.value) && `${t.title} ${t.language} ${t.speakers.map(s=>s.text).join(' ')}`.toLowerCase().includes(q));
+    list.innerHTML = matches.map(t => `<button class="transcript-choice w-full rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300 hover:bg-blue-50" data-id="${t.id}"><p class="text-xs font-bold text-blue-600">${t.type}</p><p class="mt-1 text-sm font-semibold text-slate-900">${t.title}</p><p class="mt-1 text-xs text-slate-500">${t.language} • ${t.meta}</p></button>`).join('') || '<p class="text-sm text-slate-400">No transcripts found</p>';
+    list.querySelectorAll('.transcript-choice').forEach(button => button.addEventListener('click', () => show(transcripts.find(t => t.id === button.dataset.id))));
+  };
+  search.addEventListener('input', render);
+  filter.addEventListener('change', render);
+  render();
+  show(transcripts[0]);
 }
 
 init();
