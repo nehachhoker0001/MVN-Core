@@ -251,11 +251,11 @@ async function loadLocale(code){
 function renderLastSnapshot(){
   const container = el('centers'); container.innerHTML = '';
   const snap = window._lastSnapshot;
-  if (!snap) return container.textContent = 'No data yet';
-  const lang = (i18next && i18next.language) || 'en';
+  if (!snap) return container.textContent = tr('noDataYet','No data yet');
+  const centerNameKeys = { 'hc-1':'healthCentreA', 'hc-2':'healthCentreB', 'hc-3':'healthCentreC' };
   snap.centers.forEach(c => {
     const d = document.createElement('div'); d.className = 'center';
-    const displayName = (c.name_translations && (c.name_translations[lang] || c.name_translations[lang.split('-')[0]])) || c.name;
+    const displayName = centerNameKeys[c.id] ? tr(centerNameKeys[c.id], c.name) : (c.name_translations && c.name_translations[i18next.language]) || c.name;
     const short = `<strong>${displayName}</strong><div>${i18next.t('medicine')}: ${c.medicine}</div><div>${i18next.t('beds')}: ${c.beds}</div><div>${i18next.t('doctors')}: ${c.doctors}</div><div>${i18next.t('patientsPerDay')}: ${c.patientsPerDay}</div>`;
     d.innerHTML = short;
     // shortage warning
@@ -381,9 +381,9 @@ function setupClinicalView(){
 }
 
 const reports = [
-  {name:'Monthly Regional Health Snapshot', region:'BRICS-wide', type:'Population report', size:'2.4 MB', icon:'chart-no-axes-combined', regions:['all','india','brazil','china','russia','southafrica']},
-  {name:'India Emergency Capacity Review', region:'India', type:'Capacity report', size:'1.1 MB', icon:'hospital', regions:['all','india']},
-  {name:'Brazil Ambulance Response Analysis', region:'Brazil', type:'Operations report', size:'840 KB', icon:'ambulance', regions:['all','brazil']}
+  {nameKey:'populationHealthSnapshot', regionKey:'bricsWide', typeKey:'populationReport', size:'2.4 MB', icon:'chart-no-axes-combined', regions:['all','india','brazil','china','russia','southafrica']},
+  {nameKey:'indiaCapacityReview', regionKey:'india', typeKey:'capacityReport', size:'1.1 MB', icon:'hospital', regions:['all','india']},
+  {nameKey:'brazilAmbulanceAnalysis', regionKey:'brazil', typeKey:'operationsReport', size:'840 KB', icon:'ambulance', regions:['all','brazil']}
 ];
 
 function setupReportsView(){
@@ -393,8 +393,8 @@ function setupReportsView(){
   const render = () => {
     cards.innerHTML = reports.filter(r => r.regions.includes(filter.value)).map(r => `
       <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="flex items-start gap-4"><div class="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="${r.icon}" class="h-6 w-6"></i></div><div class="min-w-0 flex-1"><p class="text-xs font-bold uppercase text-blue-600">${r.region}</p><h3 class="mt-1 font-bold text-slate-900">${r.name}</h3><p class="mt-1 text-xs text-slate-500">${r.type} • ${r.size}</p></div></div>
-        <button class="report-download mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700" data-name="${r.name}"><i data-lucide="download" class="h-4 w-4"></i> ${tr('downloadReportText','Download report')}</button>
+        <div class="flex items-start gap-4"><div class="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="${r.icon}" class="h-6 w-6"></i></div><div class="min-w-0 flex-1"><p class="text-xs font-bold uppercase text-blue-600">${tr(r.regionKey,r.regionKey)}</p><h3 class="mt-1 font-bold text-slate-900">${tr(r.nameKey,r.nameKey)}</h3><p class="mt-1 text-xs text-slate-500">${tr(r.typeKey,r.typeKey)} • ${r.size}</p></div></div>
+        <button class="report-download mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700" data-name="${tr(r.nameKey,r.nameKey)}"><i data-lucide="download" class="h-4 w-4"></i> ${tr('downloadReportText','Download report')}</button>
       </article>`).join('');
     cards.querySelectorAll('.report-download').forEach(button => button.addEventListener('click', () => {
       const blob = new Blob([`BRICS Health Digital Twin\n${button.dataset.name}\nGenerated: ${new Date().toISOString()}`], {type:'text/plain'});
@@ -432,7 +432,7 @@ function setupLogsView(){
   window.__rerenderLogs = render;
   render();
   socket.on('ambulance_request', data => {
-    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Dispatch', eventKey:'ambulanceRequestReceived', details:data?.centerName ? `Facility: ${data.centerName}` : tr('emergencyLocationReceived','Emergency location received')});
+    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Dispatch', eventKey:'ambulanceRequestReceived', details:data?.centerName ? `${tr('facilityPrefix','Facility')}: ${data.centerName}` : tr('emergencyLocationReceived','Emergency location received')});
     render();
   });
   socket.on('snapshot', () => {
@@ -442,15 +442,15 @@ function setupLogsView(){
 }
 
 const transcripts = [
-  {id:'emergency', type:'Emergency', title:'Emergency call • EN', language:'English', meta:'Dispatch • 04:18', speakers:[
-    {speaker:'Caller', text:'There has been a traffic accident near the central bridge. One person is unconscious.'},
-    {speaker:'Dispatcher', text:'Help is on the way. Please confirm the caller is in a safe location.'},
-    {speaker:'Caller', text:'Yes, we are on the roadside. The patient has difficulty breathing.'}
+  {id:'emergency', typeKey:'emergency', titleKey:'emergencyCallEn', languageKey:'english', metaKey:'dispatchMeta', speakers:[
+    {speakerKey:'caller', textKey:'callerText'},
+    {speakerKey:'dispatcher', textKey:'dispatcherText'},
+    {speakerKey:'caller', textKey:'callerText2'}
   ]},
-  {id:'consultation', type:'Consultation', title:'Doctor consultation • HI', language:'Hindi', meta:'Telehealth • 12:06', speakers:[
-    {speaker:'Doctor', text:'Tell me about the symptoms you have experienced since yesterday.'},
-    {speaker:'Patient', text:'मुझे बुखार और लगातार खांसी है।'},
-    {speaker:'Doctor', text:'I recommend an examination and chest imaging today.'}
+  {id:'consultation', typeKey:'consultation', titleKey:'doctorConsultationHi', languageKey:'hindi', metaKey:'telehealthMeta', speakers:[
+    {speakerKey:'doctor', textKey:'doctorText1'},
+    {speakerKey:'patient', textKey:'patientTextHindi'},
+    {speakerKey:'doctor', textKey:'doctorText2'}
   ]}
 ];
 
@@ -460,18 +460,20 @@ function setupTranscriptsView(){
   const search = el('transcriptSearch');
   const filter = el('transcriptFilter');
   if (!list || !content || !search || !filter) return;
+  let activeTranscriptId = 'emergency';
   const show = transcript => {
-    content.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4"><div><h3 class="text-lg font-bold text-slate-900">${transcript.title}</h3><p class="mt-1 text-xs text-slate-500">${transcript.meta}</p></div><span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">${transcript.language}</span></div><div class="mt-5 space-y-4">${transcript.speakers.map((s,i)=>`<div class="flex gap-3 ${i%2?'justify-end':''}"><div class="${i%2?'bg-violet-50':'bg-slate-50'} max-w-[82%] rounded-2xl p-4"><p class="text-xs font-bold ${i%2?'text-violet-700':'text-teal-700'}">${s.speaker}</p><p class="mt-1 text-sm leading-relaxed text-slate-700">${s.text}</p></div></div>`).join('')}</div>`;
+    activeTranscriptId = transcript.id;
+    content.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4"><div><h3 class="text-lg font-bold text-slate-900">${tr(transcript.titleKey,transcript.titleKey)}</h3><p class="mt-1 text-xs text-slate-500">${tr(transcript.metaKey,transcript.metaKey)}</p></div><span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">${tr(transcript.languageKey,transcript.languageKey)}</span></div><div class="mt-5 space-y-4">${transcript.speakers.map((s,i)=>`<div class="flex gap-3 ${i%2?'justify-end':''}"><div class="${i%2?'bg-violet-50':'bg-slate-50'} max-w-[82%] rounded-2xl p-4"><p class="text-xs font-bold ${i%2?'text-violet-700':'text-teal-700'}">${tr(s.speakerKey,s.speakerKey)}</p><p class="mt-1 text-sm leading-relaxed text-slate-700">${tr(s.textKey,s.textKey)}</p></div></div>`).join('')}</div>`;
   };
   const render = () => {
     const q = search.value.toLowerCase();
-    const matches = transcripts.filter(t => (filter.value === 'all' || t.type === filter.value) && `${t.title} ${t.language} ${t.speakers.map(s=>s.text).join(' ')}`.toLowerCase().includes(q));
-    list.innerHTML = matches.map(t => `<button class="transcript-choice w-full rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300 hover:bg-blue-50" data-id="${t.id}"><p class="text-xs font-bold text-blue-600">${t.type}</p><p class="mt-1 text-sm font-semibold text-slate-900">${t.title}</p><p class="mt-1 text-xs text-slate-500">${t.language} • ${t.meta}</p></button>`).join('') || '<p class="text-sm text-slate-400">No transcripts found</p>';
+    const matches = transcripts.filter(t => (filter.value === 'all' || t.typeKey === filter.value.toLowerCase()) && `${tr(t.titleKey,t.titleKey)} ${tr(t.languageKey,t.languageKey)} ${t.speakers.map(s=>tr(s.textKey,s.textKey)).join(' ')}`.toLowerCase().includes(q));
+    list.innerHTML = matches.map(t => `<button class="transcript-choice w-full rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300 hover:bg-blue-50" data-id="${t.id}"><p class="text-xs font-bold text-blue-600">${tr(t.typeKey,t.typeKey)}</p><p class="mt-1 text-sm font-semibold text-slate-900">${tr(t.titleKey,t.titleKey)}</p><p class="mt-1 text-xs text-slate-500">${tr(t.languageKey,t.languageKey)} • ${tr(t.metaKey,t.metaKey)}</p></button>`).join('') || `<p class="text-sm text-slate-400">${tr('noTranscriptsFound','No transcripts found')}</p>`;
     list.querySelectorAll('.transcript-choice').forEach(button => button.addEventListener('click', () => show(transcripts.find(t => t.id === button.dataset.id))));
   };
   search.addEventListener('input', render);
   filter.addEventListener('change', render);
-  window.__rerenderTranscripts = render;
+  window.__rerenderTranscripts = () => { render(); show(transcripts.find(t => t.id === activeTranscriptId) || transcripts[0]); };
   render();
   show(transcripts[0]);
 }

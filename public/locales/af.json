@@ -143,5 +143,14 @@
   "callerText2": "Yes, we are on the roadside. The patient has difficulty breathing.",
   "doctorText1": "Tell me about the symptoms you have experienced since yesterday.",
   "patientTextHindi": "मुझे बुखार और लगातार खांसी है।",
-  "doctorText2": "I recommend an examination and chest imaging today."
+  "doctorText2": "I recommend an examination and chest imaging today.",
+  "bricsWide": "BRICS-wide",
+  "indiaCapacityReview": "India Emergency Capacity Review",
+  "brazilAmbulanceAnalysis": "Brazil Ambulance Response Analysis",
+  "doctorConsultationHi": "Doctor consultation • HI",
+  "consultation": "Consultation",
+  "healthCentreA": "Health Centre A (Punjab)",
+  "healthCentreB": "Health Centre B (Haryana)",
+  "healthCentreC": "Health Centre C (BRICS City)",
+  "facilityPrefix": "Facility"
 }
