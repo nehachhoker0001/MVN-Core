@@ -1,14 +1,6 @@
-**BRICS Health Digital Twin (MVN-Core)
-**
+## BRICS Health Digital Twin (MVN-Core)
+
 A full-stack, real-time healthcare operations, emergency dispatch, and cross-border identity verification platform built with Node.js, Express, Socket.IO, and Tailwind CSS. Designed to monitor regional health centre capacity, clinical triage metrics, ambulance dispatches, and multi-language emergency communications across BRICS nations.
-
-**Dashboard & Frontend Features
-**
-• Real-Time Operations Dashboard (Overview): Live monitoring of regional health centres, bed/medicine capacity statuses, and one-click emergency ambulance dispatch requests via WebSockets (Socket.IO).
-
-• Clinical & Triage Monitoring: Summary cards for patient vitals, ICU/ward occupancy gauges, and triage status indicators (Critical, Stable, Recovering).# BRICS Health Digital Twin (`MVN-Core`)
-
-A full-stack, real-time healthcare operations, emergency dispatch, and cross-border identity verification platform built with **Node.js**, **Express**, **Socket.IO**, and **Tailwind CSS**. Designed to monitor regional health centre capacity, clinical triage metrics, ambulance dispatches, and multi-language emergency communications across BRICS nations.
 
 ---
 
