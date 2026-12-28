@@ -47,6 +47,10 @@ async function init() {
     await loadLocale(code);
     applyTranslations();
     renderLastSnapshot();
+    if (window.__rerenderClinical) window.__rerenderClinical();
+    if (window.__rerenderReports) window.__rerenderReports();
+    if (window.__rerenderLogs) window.__rerenderLogs();
+    if (window.__rerenderTranscripts) window.__rerenderTranscripts();
   });
 
   // alarm toggle persistence
@@ -295,7 +299,28 @@ function applyTranslations(){
       if (label) label.textContent = i18next.t(key) || fallback;
     });
     if (el('enableAlarmLabel')) el('enableAlarmLabel').textContent = i18next.t('enableAlarm') || 'Enable alarm';
+    applyStaticTranslations();
   }catch(e){console.warn('applyTranslations', e)}
+}
+
+function tr(key, fallback){
+  if (!key || !window.i18next) return fallback || key || '';
+  const value = i18next.t(key);
+  return value && value !== key ? value : (fallback || key);
+}
+
+function applyStaticTranslations(){
+  if (!window.i18next) return;
+  document.querySelectorAll('[data-i18n]').forEach(node => {
+    const key = node.dataset.i18n;
+    const value = i18next.t(key);
+    if (value && value !== key) node.textContent = value;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+    const key = node.dataset.i18nPlaceholder;
+    const value = i18next.t(key);
+    if (value && value !== key) node.placeholder = value;
+  });
 }
 
 function refreshIcons(){ if (window.lucide) window.lucide.createIcons(); }
@@ -345,11 +370,13 @@ function setupClinicalView(){
   const render = () => {
     const q = search.value.toLowerCase();
     list.innerHTML = patients.filter(p => `${p.name} ${p.id} ${p.status} ${p.ward}`.toLowerCase().includes(q)).map(p => {
+      const statusKey = p.status === 'Critical' ? 'critical' : p.status === 'Stable' ? 'stable' : 'recovering';
       const badge = p.status === 'Critical' ? 'bg-rose-100 text-rose-700' : p.status === 'Stable' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
-      return `<button class="patient-row flex w-full items-center gap-3 py-3 text-left hover:bg-slate-50" data-name="${p.name}"><div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-400 to-violet-500 font-bold text-white">${p.name.split(' ').map(x=>x[0]).join('')}</div><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><span class="font-semibold text-slate-900">${p.name}</span><span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${badge}">${p.status}</span></div><p class="text-xs text-slate-500">${p.id} • ${p.age} yrs • ${p.ward}</p></div><p class="hidden text-xs text-slate-500 md:block">${p.vitals}</p></button>`;
+      return `<button class="patient-row flex w-full items-center gap-3 py-3 text-left hover:bg-slate-50" data-name="${p.name}"><div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-400 to-violet-500 font-bold text-white">${p.name.split(' ').map(x=>x[0]).join('')}</div><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><span class="font-semibold text-slate-900">${p.name}</span><span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${badge}">${tr(statusKey, p.status)}</span></div><p class="text-xs text-slate-500">${p.id} • ${p.age} yrs • ${p.ward}</p></div><p class="hidden text-xs text-slate-500 md:block">${p.vitals}</p></button>`;
     }).join('');
   };
   search.addEventListener('input', render);
+  window.__rerenderClinical = render;
   render();
 }
 
@@ -367,7 +394,7 @@ function setupReportsView(){
     cards.innerHTML = reports.filter(r => r.regions.includes(filter.value)).map(r => `
       <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex items-start gap-4"><div class="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-600"><i data-lucide="${r.icon}" class="h-6 w-6"></i></div><div class="min-w-0 flex-1"><p class="text-xs font-bold uppercase text-blue-600">${r.region}</p><h3 class="mt-1 font-bold text-slate-900">${r.name}</h3><p class="mt-1 text-xs text-slate-500">${r.type} • ${r.size}</p></div></div>
-        <button class="report-download mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700" data-name="${r.name}"><i data-lucide="download" class="h-4 w-4"></i> Download report</button>
+        <button class="report-download mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700" data-name="${r.name}"><i data-lucide="download" class="h-4 w-4"></i> ${tr('downloadReportText','Download report')}</button>
       </article>`).join('');
     cards.querySelectorAll('.report-download').forEach(button => button.addEventListener('click', () => {
       const blob = new Blob([`BRICS Health Digital Twin\n${button.dataset.name}\nGenerated: ${new Date().toISOString()}`], {type:'text/plain'});
@@ -377,13 +404,14 @@ function setupReportsView(){
     refreshIcons();
   };
   filter.addEventListener('change', render);
+  window.__rerenderReports = render;
   render();
 }
 
 const activityLogs = [
-  {time:new Date(Date.now()-8*60000).toLocaleTimeString(), type:'Info', event:'Snapshot synchronized', details:'Facility telemetry updated'},
-  {time:new Date(Date.now()-14*60000).toLocaleTimeString(), type:'Dispatch', event:'Ambulance dispatched', details:'Unit AMB-12 assigned to Central BRICS Hospital'},
-  {time:new Date(Date.now()-21*60000).toLocaleTimeString(), type:'Alert', event:'ICU capacity warning', details:'Occupancy exceeded 80%'}
+  {time:new Date(Date.now()-8*60000).toLocaleTimeString(), type:'Info', eventKey:'snapshotSynchronized', detailsKey:'facilityTelemetryUpdated'},
+  {time:new Date(Date.now()-14*60000).toLocaleTimeString(), type:'Dispatch', eventKey:'ambulanceDispatched', detailsKey:'ambulanceAssignedDetails'},
+  {time:new Date(Date.now()-21*60000).toLocaleTimeString(), type:'Alert', eventKey:'icuCapacityWarning', detailsKey:'occupancyWarning'}
 ];
 
 function setupLogsView(){
@@ -393,20 +421,22 @@ function setupLogsView(){
   if (!table || !search || !filter) return;
   const render = () => {
     const q = search.value.toLowerCase();
-    table.innerHTML = activityLogs.filter(l => (filter.value === 'all' || l.type === filter.value) && `${l.event} ${l.details} ${l.type}`.toLowerCase().includes(q)).map(l => {
+    table.innerHTML = activityLogs.filter(l => (filter.value === 'all' || l.type === filter.value) && `${tr(l.eventKey,l.event||'')} ${tr(l.detailsKey,l.details||'')} ${l.type}`.toLowerCase().includes(q)).map(l => {
       const cls = l.type === 'Alert' ? 'bg-rose-100 text-rose-700' : l.type === 'Dispatch' ? 'bg-violet-100 text-violet-700' : 'bg-blue-100 text-blue-700';
-      return `<tr><td class="py-3 pr-4 text-slate-500 whitespace-nowrap">${l.time}</td><td class="py-3 pr-4 font-semibold text-slate-900">${l.event}</td><td class="py-3 pr-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold ${cls}">${l.type}</span></td><td class="py-3 text-slate-500">${l.details}</td></tr>`;
-    }).join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">No matching activity</td></tr>`;
+      const typeKey = l.type.toLowerCase();
+      return `<tr><td class="py-3 pr-4 text-slate-500 whitespace-nowrap">${l.time}</td><td class="py-3 pr-4 font-semibold text-slate-900">${tr(l.eventKey,l.event||l.eventKey)}</td><td class="py-3 pr-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold ${cls}">${tr(typeKey,l.type)}</span></td><td class="py-3 text-slate-500">${tr(l.detailsKey,l.details||l.detailsKey)}</td></tr>`;
+    }) .join('') || `<tr><td colspan="4" class="py-8 text-center text-slate-400">${tr('noMatchingActivity','No matching activity')}</td></tr>`;
   };
   search.addEventListener('input', render);
   filter.addEventListener('change', render);
+  window.__rerenderLogs = render;
   render();
   socket.on('ambulance_request', data => {
-    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Dispatch', event:'Ambulance request received', details:data?.centerName ? `Facility: ${data.centerName}` : 'Emergency location received'});
+    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Dispatch', eventKey:'ambulanceRequestReceived', details:data?.centerName ? `Facility: ${data.centerName}` : tr('emergencyLocationReceived','Emergency location received')});
     render();
   });
   socket.on('snapshot', () => {
-    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Info', event:'Live snapshot received', details:'Health centre telemetry synchronized'});
+    activityLogs.unshift({time:new Date().toLocaleTimeString(), type:'Info', eventKey:'liveSnapshotReceived', detailsKey:'healthTelemetrySynchronized'});
     render();
   });
 }
@@ -441,6 +471,7 @@ function setupTranscriptsView(){
   };
   search.addEventListener('input', render);
   filter.addEventListener('change', render);
+  window.__rerenderTranscripts = render;
   render();
   show(transcripts[0]);
 }
